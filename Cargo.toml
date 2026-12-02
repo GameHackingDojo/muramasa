@@ -1,0 +1,131 @@
+[package]
+name = "Muramasa"
+version = "0.0.1"
+edition = "2024"
+authors = ["Game Hacking Dojo", "Ken Masters"]
+description = "Debugger and memory manipulator"
+license = "GPL-3.0"
+homepage = "https://GameHackingDojo.com"
+repository = "https://git.GameHackingDojo.com/Muramasa"
+
+[build-dependencies]
+winresource = "*"
+
+[dependencies]
+
+studio = { path = "../black_box/studio" }
+black_box = { path = "../black_box/black_box", features = [
+  "assistant",
+  "dbg",
+  "excp",
+  "inj",
+  "manmap",
+  "mm",
+  "ms",
+  "pm",
+  "script",
+  "ce",
+  "overlay",
+ ] }
+
+gtk4_themes = { path = "../gtk4_themes" }
+kutility = { path = "../kutility", features = ["all"] } # ["misc", "fs"]
+
+# ######################################
+#
+# Internal crates
+#
+# ######################################
+
+# muramasa = { path = "crates/muramasa" }
+# black_box = { path = "crates/black_box" }
+# macros = { path = "crates/macros" }
+
+# memory_manager = { path = "crates/memory_manager" }
+# process_manager = { path = "crates/process_manager" }
+# memory_scanner = { path = "crates/memory_scanner" }
+
+# probe = { path = "crates/probe" }
+# scroll_manager = { path = "crates/scroll_manager" }
+# injector = { path = "crates/injector" }
+
+# consts = { path = "crates/consts" }
+# debugger = { path = "crates/debugger" }
+
+# cryptic = { path = "crates/cryptic" }
+# communication = {path = "crates/communication"}
+# manual_mapping = {path = "crates/manual_mapping"}
+
+# #####################################
+#
+# published crates
+#
+# ######################################
+
+# hook_king = "*"
+
+
+# ######################################
+#
+# External crates
+#
+# ######################################
+
+derive_more = { version = "2.1", features = ["full"] }
+
+strum = "0.28"
+strum_macros = "0.28"
+parse-display = "0.11"
+parse-display-derive = "0.11"
+bincode = "2.0"
+faster-hex = "0.10"
+obfstr = "0.4"
+num-format = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+ron = "0.12"
+pulldown-cmark = "0.13.6"
+clipboard-win = "5.4"
+time = "0.3"
+reqwest = { version = "0.13", features = ["blocking", "json"] }
+hex-literal = "1.1"
+parking_lot = "0.12"
+widestring = "1.2"
+dashmap = "6.1"
+crossbeam = "*"
+notify = "7"
+memchr = "*"
+send_wrapper = "*"
+libc = "0.2"
+
+# GUI
+gtk4 = { version = "0.11", features = ["v4_22"] }
+
+# Hotkeys backends (FEAT 1)
+#
+# Backs the Linux-only half of src/ui/gtk/hotkeys.rs: the X11 raw-grab and
+# keymap-polling paths. The crate is hard-wired to POSIX (std::os::unix), so it
+# only resolves as a Linux dependency.
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = "0.14"
+
+# Windows: stderr tee support (`SetStdHandle` + anonymous pipe) so the session
+# log file and debug-log window capture console output on Windows too.
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "*", features = [
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Console",
+  "Win32_System_IO",
+  "Win32_System_Pipes",
+  "Win32_Security",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+# installing gtk on windows
+# pacman -Syu
+# pacman -S mingw-w64-ucrt-x86_64-gtk4 mingw-w64-ucrt-x86_64-glade mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-pkg-config
+
+[profile.release]
+strip = "symbols"

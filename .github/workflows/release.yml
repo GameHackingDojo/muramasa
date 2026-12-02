@@ -1,0 +1,83 @@
+# Public-safe release workflow.
+# Installed by scripts/release over the copy in the private Gitea tag.
+# Siblings are public GameHackingDojo repos, so no SIBLING_TOKEN is needed.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build (e.g. v0.1.0)"
+        required: true
+
+env:
+  SIBLING_OWNER: GameHackingDojo
+
+jobs:
+  linux-packages:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    permissions:
+      contents: write
+    steps:
+      - name: Install build dependencies
+        run: |
+          # rust-wasm supplies the wasm32-unknown-unknown std the script
+          # plugins are built against; the plain Arch `rust` package omits it.
+          pacman -Syu --noconfirm --needed base-devel rust rust-wasm gtk4 pkgconf git zstd
+
+      - name: Checkout Muramasa
+        uses: actions/checkout@v4
+        with:
+          path: Muramasa
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Checkout public siblings
+        run: |
+          set -euo pipefail
+          for repo in black_box kutility gtk4_themes upkgm; do
+            git clone --depth 1 "https://github.com/${SIBLING_OWNER}/${repo}.git" "$repo"
+          done
+
+      - name: Install appimagetool
+        run: |
+          curl -fsSL -o /usr/local/bin/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /usr/local/bin/appimagetool
+
+      - name: Build packages
+        working-directory: Muramasa
+        env:
+          VERSION: ${{ github.event.inputs.tag || github.ref_name }}
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: pkg/build.sh
+
+      - name: Generate checksums
+        working-directory: Muramasa/dist
+        run: sha256sum *.deb *.rpm *.pkg.tar.zst *.AppImage *.tar.gz > SHA256SUMS
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: muramasa-linux-x86_64
+          path: |
+            Muramasa/dist/*.deb
+            Muramasa/dist/*.rpm
+            Muramasa/dist/*.pkg.tar.zst
+            Muramasa/dist/*.AppImage
+            Muramasa/dist/*.tar.gz
+            Muramasa/dist/SHA256SUMS
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          files: |
+            Muramasa/dist/*.deb
+            Muramasa/dist/*.rpm
+            Muramasa/dist/*.pkg.tar.zst
+            Muramasa/dist/*.AppImage
+            Muramasa/dist/*.tar.gz
+            Muramasa/dist/SHA256SUMS

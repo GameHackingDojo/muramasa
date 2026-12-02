@@ -1,0 +1,18 @@
+# Maintainer: Game Hacking Dojo <maintainers@gamehackingdojo.com>
+pkgname=muramasa-bin
+pkgver=0.0.1
+pkgrel=1
+pkgdesc='Debugger and memory manipulator'
+arch=('x86_64')
+url='https://gamehackingdojo.com'
+license=('GPL-3.0-only')
+depends=('gtk4' 'xdg-utils')
+provides=('muramasa')
+conflicts=('muramasa')
+options=('!strip')
+source=("https://github.com/KenMasters/Muramasa/releases/download/v${pkgver}/muramasa-${pkgver}-x86_64.tar.gz")
+sha256sums=('1accedf6dc86db6bd246f0fb0fb029cced7f58824a0c07e56974ae80a64e8cc3')
+
+package() {
+  cp -a "$srcdir/usr" "$pkgdir/"
+}

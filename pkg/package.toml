@@ -1,0 +1,83 @@
+# Packaging manifest for Muramasa.
+# Consumed by upkgm: `upkgm --template pkg/package.toml --sources <stage> --output dist`.
+# The staging directory must contain: muramasa, LICENSE, the metainfo XML, and icons/.
+
+[package]
+name = "muramasa"
+version = "0.0.1"
+release = 1
+epoch = 0
+description = "Debugger and memory manipulator"
+maintainer = "Game Hacking Dojo <maintainers@gamehackingdojo.com>"
+url = "https://gamehackingdojo.com"
+homepage = "https://gamehackingdojo.com"
+bug_tracker = "https://git.gamehackingdojo.com/KenMasters/muramasa/issues"
+
+[package.arch]
+architectures = ["x86_64"]
+license = ["GPL-3.0"]
+
+[install]
+binaries = [
+  { source = "muramasa", dest = "/usr/bin/muramasa", mode = 755 },
+]
+
+data_files = [
+  { source = "com.gamehackingdojo.Muramasa.metainfo.xml", dest = "/usr/share/metainfo/com.gamehackingdojo.Muramasa.metainfo.xml", mode = 644 },
+  { source = "LICENSE", dest = "/usr/share/licenses/muramasa/LICENSE", mode = 644 },
+
+  { source = "icons/hicolor/16x16/apps/com.gamehackingdojo.Muramasa.png", dest = "/usr/share/icons/hicolor/16x16/apps/com.gamehackingdojo.Muramasa.png", mode = 644 },
+  { source = "icons/hicolor/24x24/apps/com.gamehackingdojo.Muramasa.png", dest = "/usr/share/icons/hicolor/24x24/apps/com.gamehackingdojo.Muramasa.png", mode = 644 },
+  { source = "icons/hicolor/32x32/apps/com.gamehackingdojo.Muramasa.png", dest = "/usr/share/icons/hicolor/32x32/apps/com.gamehackingdojo.Muramasa.png", mode = 644 },
+  { source = "icons/hicolor/48x48/apps/com.gamehackingdojo.Muramasa.png", dest = "/usr/share/icons/hicolor/48x48/apps/com.gamehackingdojo.Muramasa.png", mode = 644 },
+  { source = "icons/hicolor/64x64/apps/com.gamehackingdojo.Muramasa.png", dest = "/usr/share/icons/hicolor/64x64/apps/com.gamehackingdojo.Muramasa.png", mode = 644 },
+  { source = "icons/hicolor/128x128/apps/com.gamehackingdojo.Muramasa.png", dest = "/usr/share/icons/hicolor/128x128/apps/com.gamehackingdojo.Muramasa.png", mode = 644 },
+  { source = "icons/hicolor/256x256/apps/com.gamehackingdojo.Muramasa.png", dest = "/usr/share/icons/hicolor/256x256/apps/com.gamehackingdojo.Muramasa.png", mode = 644 },
+  { source = "icons/hicolor/512x512/apps/com.gamehackingdojo.Muramasa.png", dest = "/usr/share/icons/hicolor/512x512/apps/com.gamehackingdojo.Muramasa.png", mode = 644 },
+  { source = "icons/hicolor/scalable/apps/com.gamehackingdojo.Muramasa.svg", dest = "/usr/share/icons/hicolor/scalable/apps/com.gamehackingdojo.Muramasa.svg", mode = 644 },
+]
+
+depends = ["gtk4", "xdg-utils"]
+
+[desktop]
+enabled = true
+name = "Muramasa"
+exec = "muramasa"
+generic_name = "Debugger and Memory Manipulator"
+comment = "Attach to a process and inspect, debug, and modify its memory"
+icon = "com.gamehackingdojo.Muramasa"
+categories = ["Development", "Debugger"]
+keywords = ["debugger", "memory", "scanner", "reverse engineering"]
+startup_notify = true
+terminal = false
+desktop_id = "com.gamehackingdojo.Muramasa"
+startup_wm_class = "com.gamehackingdojo.Muramasa"
+
+[deb]
+enabled = true
+priority = "optional"
+section = "devel"
+essential = false
+multi_arch = "foreign"
+debhelper_compat = 13
+depends = ["libgtk-4-1 (>= 4.22)", "xdg-utils"]
+
+[rpm]
+enabled = true
+group = "Development/Tools"
+distribution = "Muramasa"
+vendor = "Game Hacking Dojo"
+packager = "Game Hacking Dojo <maintainers@gamehackingdojo.com>"
+
+[arch_linux]
+enabled = true
+groups = []
+backup = []
+options = ["strip", "zipman"]
+
+[appimage]
+enabled = true
+compress = "zstd"
+
+[tarball]
+enabled = true
