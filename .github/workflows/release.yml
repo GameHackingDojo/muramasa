@@ -1,0 +1,91 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  SIBLING_OWNER: KenMasters
+
+jobs:
+  linux-packages:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    permissions:
+      contents: write
+    steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed base-devel rust gtk4 pkgconf git zstd
+
+      - name: Checkout Muramasa
+        uses: actions/checkout@v4
+        with:
+          path: Muramasa
+
+      - name: Checkout siblings
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SIBLING_OWNER }}/black_box
+          token: ${{ secrets.SIBLING_TOKEN }}
+          path: black_box
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SIBLING_OWNER }}/kutility
+          token: ${{ secrets.SIBLING_TOKEN }}
+          path: kutility
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SIBLING_OWNER }}/gtk4_themes
+          token: ${{ secrets.SIBLING_TOKEN }}
+          path: gtk4_themes
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SIBLING_OWNER }}/upkgm
+          token: ${{ secrets.SIBLING_TOKEN }}
+          path: upkgm
+
+      - name: Install appimagetool
+        run: |
+          curl -fsSL -o /usr/local/bin/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /usr/local/bin/appimagetool
+
+      - name: Build packages
+        working-directory: Muramasa
+        env:
+          VERSION: ${{ github.ref_name }}
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: pkg/build.sh
+
+      - name: Generate checksums
+        working-directory: Muramasa/dist
+        run: sha256sum *.deb *.rpm *.pkg.tar.zst *.AppImage *.tar.gz > SHA256SUMS
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: muramasa-linux-x86_64
+          path: |
+            Muramasa/dist/*.deb
+            Muramasa/dist/*.rpm
+            Muramasa/dist/*.pkg.tar.zst
+            Muramasa/dist/*.AppImage
+            Muramasa/dist/*.tar.gz
+            Muramasa/dist/SHA256SUMS
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Muramasa/dist/*.deb
+            Muramasa/dist/*.rpm
+            Muramasa/dist/*.pkg.tar.zst
+            Muramasa/dist/*.AppImage
+            Muramasa/dist/*.tar.gz
+            Muramasa/dist/SHA256SUMS

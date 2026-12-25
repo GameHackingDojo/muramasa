@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.gamehackingdojo.Muramasa</id>
+  <name>Muramasa</name>
+  <summary>A modern cross-platform GUI for the black_box reverse-engineering framework.</summary>
+  <developer id="com.gamehackingdojo">
+    <name>Game Hacking Dojo</name>
+  </developer>
+  <description>
+    <p>
+      Muramasa is a modern cross-platform GUI for the black_box reverse-engineering
+      framework. It brings memory inspection and editing, value and byte-pattern
+      scanning, disassembly and registers, breakpoints and watchpoints, instruction
+      tracing, and scripting into one window.
+    </p>
+    <p>
+      All memory access, scanning, debugging, and injection logic lives in
+      black_box; Muramasa renders that state and forwards user intent.
+    </p>
+  </description>
+  <launchable type="desktop-id">com.gamehackingdojo.Muramasa.desktop</launchable>
+  <provides>
+    <binary>muramasa</binary>
+  </provides>
+  <categories>
+    <category>Development</category>
+    <category>Debugger</category>
+  </categories>
+  <keywords>
+    <keyword>debugger</keyword>
+    <keyword>memory</keyword>
+    <keyword>scanner</keyword>
+    <keyword>reverse engineering</keyword>
+  </keywords>
+  <url type="homepage">https://gamehackingdojo.com</url>
+  <url type="bugtracker">https://git.gamehackingdojo.com/KenMasters/muramasa/issues</url>
+  <url type="vcs-browser">https://git.gamehackingdojo.com/KenMasters/muramasa</url>
+  <project_license>GPL-3.0-or-later</project_license>
+  <metadata_license>CC0-1.0</metadata_license>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-22"/>
+  </releases>
+</component>
